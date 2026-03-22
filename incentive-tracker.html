@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Incentive Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161820;
+    --surface2: #1e2028;
+    --border: #2a2d38;
+    --accent: #f0c040;
+    --accent2: #e07830;
+    --text: #e8eaf0;
+    --muted: #7a7f94;
+    --green: #3ecf8e;
+    --red: #f46a6a;
+    --admin-badge: #f0c040;
+    --user-badge: #7c9ef8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, #1a1600 0%, var(--bg) 60%),
+                radial-gradient(ellipse at 80% 80%, #0d1a25 0%, transparent 60%);
+    position: relative;
+  }
+
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px);
+    opacity: 0.15;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 48px 40px;
+    width: 420px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(240,192,64,0.05);
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .login-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .login-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  .profile-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .profile-btn {
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .profile-btn.selected {
+    border-color: var(--accent);
+    background: rgba(240,192,64,0.08);
+  }
+
+  .profile-btn.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 10px;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .profile-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .profile-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .profile-desc { font-size: 11px; color: var(--muted); }
+
+  .login-field {
+    margin-bottom: 16px;
+  }
+
+  .login-field label {
+    display: block;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .login-field input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .login-field input:focus { border-color: var(--accent); }
+
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #0d0f14;
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .login-btn:hover { background: #ffd060; transform: translateY(-1px); }
+
+  .login-hint {
+    margin-top: 20px;
+    padding: 12px;
+    background: rgba(122,127,148,0.08);
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.8;
+  }
+
+  .login-error {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 8px;
+    text-align: center;
+    display: none;
+  }
+
+  /* MAIN APP */
+  #app { display: none; }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-logo span { color: var(--muted); font-size: 12px; font-family: 'DM Mono', monospace; letter-spacing: 2px; margin-left: 10px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  .role-badge {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+
+  .role-badge.admin { background: rgba(240,192,64,0.15); color: var(--accent); border: 1px solid rgba(240,192,64,0.3); }
+  .role-badge.user { background: rgba(124,158,248,0.15); color: var(--user-badge); border: 1px solid rgba(124,158,248,0.3); }
+
+  .user-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .logout-btn {
+    padding: 7px 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 32px;
+  }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .page-title em { color: var(--accent); font-style: italic; }
+
+  .page-subtitle { font-size: 13px; color: var(--muted); }
+
+  /* ADD TASK BUTTON */
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: var(--accent);
+    color: #0d0f14;
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover { background: #ffd060; transform: translateY(-1px); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.gold::after { background: var(--accent); }
+  .stat-card.green::after { background: var(--green); }
+  .stat-card.orange::after { background: var(--accent2); }
+  .stat-card.blue::after { background: var(--user-badge); }
+
+  .stat-label { font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--text); }
+  .stat-value.gold { color: var(--accent); }
+  .stat-value.green { color: var(--green); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-tabs { display: flex; gap: 4px; }
+
+  .filter-tab {
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .filter-tab.active { background: rgba(240,192,64,0.12); border-color: rgba(240,192,64,0.3); color: var(--accent); }
+  .filter-tab:hover:not(.active) { color: var(--text); border-color: var(--border); }
+
+  .search-input {
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    width: 220px;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 13px 20px;
+    text-align: left;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(42,45,56,0.5);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  td {
+    padding: 14px 20px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .task-name {
+    font-weight: 500;
+    color: var(--text);
+    max-width: 220px;
+  }
+
+  .task-name .task-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* TABLE SELECT/INPUT STYLES */
+  .table-select, .table-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    width: 100%;
+    min-width: 140px;
+  }
+
+  .table-select:focus, .table-input:focus { border-color: var(--accent); }
+  .table-select option { background: #1e2028; }
+
+  .table-input { max-width: 120px; cursor: text; }
+
+  /* STATUS BADGE */
+  .status-select {
+    background: transparent;
+    border: 1px solid;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    outline: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    min-width: 140px;
+  }
+
+  .status-select.completed {
+    border-color: rgba(62,207,142,0.4);
+    color: var(--green);
+    background: rgba(62,207,142,0.08);
+  }
+
+  .status-select.not-completed {
+    border-color: rgba(244,106,106,0.4);
+    color: var(--red);
+    background: rgba(244,106,106,0.08);
+  }
+
+  .status-select option { background: #1e2028; color: var(--text); }
+
+  /* STARS */
+  .stars-container { display: flex; gap: 3px; align-items: center; }
+
+  .star {
+    font-size: 18px;
+    cursor: default;
+    transition: transform 0.15s;
+    line-height: 1;
+  }
+
+  .star.admin-star {
+    cursor: pointer;
+  }
+
+  .star.admin-star:hover { transform: scale(1.2); }
+
+  .star.filled { color: var(--accent); }
+  .star.empty { color: var(--border); }
+
+  /* ACTION BTNS */
+  .action-btns { display: flex; gap: 8px; }
+
+  .del-btn {
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .del-btn:hover { border-color: var(--red); color: var(--red); background: rgba(244,106,106,0.05); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px;
+    width: 480px;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .modal-field { margin-bottom: 18px; }
+
+  .modal-field label {
+    display: block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .modal-field input, .modal-field select, .modal-field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  .modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus { border-color: var(--accent); }
+  .modal-field select option { background: #1e2028; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+
+  .modal-cancel {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  .modal-submit {
+    flex: 2;
+    padding: 12px;
+    background: var(--accent);
+    color: #0d0f14;
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-submit:hover { background: #ffd060; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  .incentive-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    th:nth-child(5), td:nth-child(5) { display: none; }
+  }
+
+  .user-view-notice {
+    background: rgba(124,158,248,0.07);
+    border: 1px solid rgba(124,158,248,0.2);
+    border-radius: 3px;
+    padding: 12px 18px;
+    font-size: 12px;
+    color: var(--user-badge);
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Incentive Tracker</div>
+    <div class="login-sub">Sales Performance Portal</div>
+
+    <div class="profile-choice">
+      <div class="profile-btn selected" id="btn-admin" onclick="selectProfile('admin')">
+        <div class="profile-icon">🛡️</div>
+        <div class="profile-label">Admin</div>
+        <div class="profile-desc">Full control</div>
+      </div>
+      <div class="profile-btn" id="btn-user" onclick="selectProfile('user')">
+        <div class="profile-icon">👤</div>
+        <div class="profile-label">Sales User</div>
+        <div class="profile-desc">View & track</div>
+      </div>
+    </div>
+
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" value="admin" />
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" value="admin123" />
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-error" id="login-error">Invalid credentials. Try again.</div>
+
+    <div class="login-hint">
+      Admin → admin / admin123<br>
+      User &nbsp;&nbsp;→ user / user123
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">Incentive Tracker <span>SALES OPS</span></div>
+    <div class="topbar-right">
+      <span class="user-name" id="display-name"></span>
+      <span class="role-badge" id="display-role"></span>
+      <button class="logout-btn" onclick="doLogout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Sales <em>Incentives</em></div>
+        <div class="page-subtitle">Track tasks, managers, and performance rewards</div>
+      </div>
+      <button class="add-btn" id="add-task-btn" onclick="openModal()">＋ Add Task</button>
+    </div>
+
+    <div id="user-notice" class="user-view-notice" style="display:none;">
+      ◎ VIEW ONLY MODE — You can see all tasks and statuses. Contact an admin to make changes.
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card gold">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value green" id="stat-done">0</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="stat-pending">0</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Total Incentives</div>
+        <div class="stat-value" id="stat-incentive" style="font-size:22px; padding-top:5px;">$0</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTasks('all', this)">All</button>
+          <button class="filter-tab" onclick="filterTasks('completed', this)">Completed</button>
+          <button class="filter-tab" onclick="filterTasks('not-completed', this)">Pending</button>
+        </div>
+        <input class="search-input" type="text" placeholder="Search tasks..." oninput="searchTasks(this.value)" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Sales Manager</th>
+            <th>Incentive</th>
+            <th>Status</th>
+            <th>Stars</th>
+            <th id="actions-th">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="task-tbody">
+        </tbody>
+      </table>
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <div class="empty-icon">📋</div>
+        <p>No tasks found. Add a new task to get started.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">New Task</div>
+    <div class="modal-field">
+      <label>Task Name</label>
+      <input type="text" id="m-task" placeholder="e.g. Close Q2 Enterprise Deal" />
+    </div>
+    <div class="modal-field">
+      <label>Sales Manager</label>
+      <select id="m-manager">
+        <option value="">Select manager...</option>
+        <option>Alice Johnson</option>
+        <option>Brian Chen</option>
+        <option>Carol Martinez</option>
+        <option>David Kim</option>
+        <option>Elena Russo</option>
+        <option>Frank Osei</option>
+        <option>Grace Tan</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Incentive ($)</label>
+      <input type="number" id="m-incentive" placeholder="e.g. 500" min="0" />
+    </div>
+    <div class="modal-field">
+      <label>Status</label>
+      <select id="m-status">
+        <option value="not-completed">Not Completed</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-submit" onclick="addTask()">Create Task →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── STATE ──────────────────────────────────────────────
+  const CREDENTIALS = {
+    admin: { pass: 'admin123', role: 'admin', label: 'Administrator' },
+    user:  { pass: 'user123',  role: 'user',  label: 'Sales User' }
+  };
+
+  let currentRole = 'admin';
+  let selectedProfile = 'admin';
+  let filterMode = 'all';
+  let searchQuery = '';
+  let taskIdCounter = 1;
+
+  let tasks = [
+    { id: taskIdCounter++, name: 'Close Acme Corp Enterprise Deal', manager: 'Alice Johnson', incentive: 1200, status: 'completed', stars: 5 },
+    { id: taskIdCounter++, name: 'Upsell TechFlow Pro Plan', manager: 'Brian Chen', incentive: 600, status: 'completed', stars: 4 },
+    { id: taskIdCounter++, name: 'Onboard 3 New SMB Clients', manager: 'Carol Martinez', incentive: 450, status: 'not-completed', stars: 0 },
+    { id: taskIdCounter++, name: 'Renew Silverstone Contract', manager: 'David Kim', incentive: 800, status: 'not-completed', stars: 2 },
+    { id: taskIdCounter++, name: 'Hit Q2 Revenue Target', manager: 'Elena Russo', incentive: 2000, status: 'completed', stars: 5 },
+  ];
+
+  const MANAGERS = ['Alice Johnson','Brian Chen','Carol Martinez','David Kim','Elena Russo','Frank Osei','Grace Tan'];
+
+  // ── LOGIN ──────────────────────────────────────────────
+  function selectProfile(type) {
+    selectedProfile = type;
+    document.getElementById('btn-admin').classList.toggle('selected', type === 'admin');
+    document.getElementById('btn-user').classList.toggle('selected', type === 'user');
+    document.getElementById('login-user').value = type === 'admin' ? 'admin' : 'user';
+    document.getElementById('login-pass').value = type === 'admin' ? 'admin123' : 'user123';
+  }
+
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const err = document.getElementById('login-error');
+    const creds = CREDENTIALS[u];
+    if (!creds || creds.pass !== p) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    currentRole = creds.role;
+    document.getElementById('display-name').textContent = u.charAt(0).toUpperCase() + u.slice(1);
+    const badge = document.getElementById('display-role');
+    badge.textContent = currentRole.toUpperCase();
+    badge.className = `role-badge ${currentRole}`;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    applyRoleUI();
+    renderTasks();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+  });
+
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+
+  function applyRoleUI() {
+    const isAdmin = currentRole === 'admin';
+    document.getElementById('add-task-btn').style.display = isAdmin ? '' : 'none';
+    document.getElementById('user-notice').style.display = isAdmin ? 'none' : 'block';
+    document.getElementById('actions-th').style.display = isAdmin ? '' : 'none';
+  }
+
+  // ── RENDER ─────────────────────────────────────────────
+  function renderTasks() {
+    let filtered = tasks.filter(t => {
+      if (filterMode === 'completed' && t.status !== 'completed') return false;
+      if (filterMode === 'not-completed' && t.status !== 'not-completed') return false;
+      if (searchQuery && !t.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
+          !t.manager.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      return true;
+    });
+
+    updateStats();
+    const tbody = document.getElementById('task-tbody');
+    const empty = document.getElementById('empty-state');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    const isAdmin = currentRole === 'admin';
+    tbody.innerHTML = filtered.map(t => `
+      <tr id="row-${t.id}">
+        <td class="task-name">
+          ${escHtml(t.name)}
+          <span class="task-id">#TASK-${String(t.id).padStart(3,'0')}</span>
+        </td>
+        <td>
+          ${isAdmin
+            ? `<select class="table-select" onchange="updateField(${t.id},'manager',this.value)">
+                ${MANAGERS.map(m => `<option ${m===t.manager?'selected':''}>${m}</option>`).join('')}
+               </select>`
+            : `<span style="font-size:13px">${escHtml(t.manager)}</span>`
+          }
+        </td>
+        <td>
+          ${isAdmin
+            ? `<input class="table-input" type="number" min="0" value="${t.incentive}" onchange="updateField(${t.id},'incentive',this.value)" />`
+            : `<span class="incentive-val">$${Number(t.incentive).toLocaleString()}</span>`
+          }
+        </td>
+        <td>
+          ${isAdmin
+            ? `<select class="status-select ${t.status}" onchange="updateStatus(${t.id},this)">
+                <option value="completed" ${t.status==='completed'?'selected':''}>Completed</option>
+                <option value="not-completed" ${t.status==='not-completed'?'selected':''}>Not Completed</option>
+               </select>`
+            : `<span class="status-select ${t.status}" style="cursor:default;display:inline-block">
+                ${t.status==='completed'?'Completed':'Not Completed'}
+               </span>`
+          }
+        </td>
+        <td>
+          <div class="stars-container">
+            ${[1,2,3,4,5].map(s =>
+              `<span class="star ${s<=t.stars?'filled':'empty'} ${isAdmin?'admin-star':''}"
+               ${isAdmin?`onclick="setStars(${t.id},${s})" onmouseover="hoverStars(${t.id},${s})" onmouseout="renderTasks()"`:''}>★</span>`
+            ).join('')}
+          </div>
+        </td>
+        <td style="display:${isAdmin?'':'none'}">
+          <div class="action-btns">
+            <button class="del-btn" onclick="deleteTask(${t.id})">✕ Remove</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function hoverStars(id, n) {
+    const row = document.getElementById(`row-${id}`);
+    if (!row) return;
+    row.querySelectorAll('.star').forEach((s, i) => {
+      s.className = `star admin-star ${i < n ? 'filled' : 'empty'}`;
+    });
+  }
+
+  function setStars(id, n) {
+    const t = tasks.find(x => x.id === id);
+    if (t) { t.stars = n; renderTasks(); }
+  }
+
+  function updateField(id, field, val) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    t[field] = field === 'incentive' ? Math.max(0, Number(val)) : val;
+    updateStats();
+  }
+
+  function updateStatus(id, sel) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    t.status = sel.value;
+    sel.className = `status-select ${t.status}`;
+    updateStats();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    renderTasks();
+  }
+
+  function updateStats() {
+    const done = tasks.filter(t => t.status === 'completed').length;
+    const total = tasks.reduce((s, t) => s + Number(t.incentive), 0);
+    document.getElementById('stat-total').textContent = tasks.length;
+    document.getElementById('stat-done').textContent = done;
+    document.getElementById('stat-pending').textContent = tasks.length - done;
+    document.getElementById('stat-incentive').textContent = '$' + total.toLocaleString();
+  }
+
+  // ── FILTERS ─────────────────────────────────────────────
+  function filterTasks(mode, btn) {
+    filterMode = mode;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks();
+  }
+
+  function searchTasks(val) {
+    searchQuery = val;
+    renderTasks();
+  }
+
+  // ── MODAL ──────────────────────────────────────────────
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('m-task').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    ['m-task','m-incentive'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('m-manager').value = '';
+    document.getElementById('m-status').value = 'not-completed';
+  }
+
+  function addTask() {
+    const name = document.getElementById('m-task').value.trim();
+    const manager = document.getElementById('m-manager').value;
+    const incentive = document.getElementById('m-incentive').value;
+    const status = document.getElementById('m-status').value;
+    if (!name || !manager) { alert('Please fill in Task Name and Manager.'); return; }
+    tasks.push({ id: taskIdCounter++, name, manager, incentive: Number(incentive) || 0, status, stars: 0 });
+    closeModal();
+    renderTasks();
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── UTILS ──────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
